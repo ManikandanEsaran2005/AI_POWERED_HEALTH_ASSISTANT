@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block header_title %}Clinician Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="glass-panel">
+            <h4 class="mb-4 text-white"><i class="fa-solid fa-users text-primary me-2"></i> Registered Patient Directory</h4>
+            <p class="text-secondary text-sm mb-4">Select a patient below to inspect history, view AI audio/image insights, and build drug prescriptions with safety checks.</p>
+            
+            {% if patients %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-secondary">
+                    <thead>
+                        <tr class="border-secondary text-secondary">
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Email Address</th>
+                            <th>Registered At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr class="align-middle border-secondary">
+                            <td>#{{ patient.id }}</td>
+                            <td><span class="font-bold text-white">{{ patient.name }}</span></td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.created_at | datetimeformat }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('doctor.patient_records', patient_id=patient.id) }}" class="btn btn-premium btn-sm">
+                                    <i class="fa-solid fa-folder-open me-1"></i> Patient File
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-users-slash text-secondary fa-3x mb-3"></i>
+                <p class="text-secondary">No patients currently registered in the database.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

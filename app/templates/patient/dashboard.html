@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block header_title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Quick Stats & Vitals Chart -->
+    <div class="col-lg-8">
+        <div class="glass-panel mb-4">
+            <h5 class="mb-4 text-white"><i class="fa-solid fa-chart-line text-primary me-2"></i> Patient Vital History</h5>
+            <div style="height: 300px; position: relative;">
+                <canvas id="vitalsChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Medical History Section -->
+        <div class="glass-panel">
+            <h5 class="mb-4 text-white"><i class="fa-solid fa-notes-medical text-primary me-2"></i> Update Medical History</h5>
+            <form action="{{ url_for('patient.update_history') }}" method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="symptoms" class="form-label text-secondary font-semibold">Current Symptoms</label>
+                        <textarea class="form-control form-control-custom" id="symptoms" name="symptoms" rows="3">{{ history.symptoms if history else '' }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="allergies" class="form-label text-secondary font-semibold">Allergies (e.g. Penicillin, Peanuts)</label>
+                        <textarea class="form-control form-control-custom" id="allergies" name="allergies" rows="3" placeholder="List any drug or food allergies">{{ history.allergies if history else '' }}</textarea>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="past_diseases" class="form-label text-secondary font-semibold">Previous Diseases</label>
+                        <textarea class="form-control form-control-custom" id="past_diseases" name="past_diseases" rows="3">{{ history.past_diseases if history else '' }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="past_medicines" class="form-label text-secondary font-semibold">Previous/Current Medicines</label>
+                        <textarea class="form-control form-control-custom" id="past_medicines" name="past_medicines" rows="3">{{ history.past_medicines if history else '' }}</textarea>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="lifestyle" class="form-label text-secondary font-semibold">Lifestyle (Smoking, Alcohol, Exercises)</label>
+                        <textarea class="form-control form-control-custom" id="lifestyle" name="lifestyle" rows="2">{{ history.lifestyle if history else '' }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="vitals" class="form-label text-secondary font-semibold">Current Vitals (BP, HR, Temp, SpO2)</label>
+                        <textarea class="form-control form-control-custom" id="vitals" name="vitals" rows="2" placeholder="BP: 120/80, Temp: 98.6 F">{{ history.vitals if history else '' }}</textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-premium mt-2">Save History</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Sidebar Uploaders & Reminders -->
+    <div class="col-lg-4">
+        <!-- AI Diagnostic Uploaders -->
+        <div class="glass-panel mb-4">
+            <h5 class="mb-4 text-white"><i class="fa-solid fa-robot text-cyan me-2"></i> AI Diagnostic Uploads</h5>
+            
+            <!-- Upload prescription -->
+            <form action="{{ url_for('patient.upload_prescription') }}" method="POST" enctype="multipart/form-data" class="mb-4 pb-3 border-bottom border-secondary">
+                <label class="form-label text-slate-300 font-semibold text-xs d-block mb-2">UPLOAD PRESCRIPTION (OCR ANALYSIS)</label>
+                <div class="input-group">
+                    <input type="file" class="form-control form-control-custom form-control-sm" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+                    <button class="btn btn-premium-outline btn-sm" type="submit">Upload</button>
+                </div>
+            </form>
+            
+            <!-- Upload skin image -->
+            <form action="{{ url_for('patient.upload_skin') }}" method="POST" enctype="multipart/form-data" class="mb-4 pb-3 border-bottom border-secondary">
+                <label class="form-label text-slate-300 font-semibold text-xs d-block mb-2">UPLOAD SKIN IMAGE (CV LESIONS DETECTION)</label>
+                <div class="input-group">
+                    <input type="file" class="form-control form-control-custom form-control-sm" name="file" accept=".png,.jpg,.jpeg" required>
+                    <button class="btn btn-premium-outline btn-sm" type="submit">Classify</button>
+                </div>
+                <small class="text-secondary text-xs mt-1 d-block">Simulate: Name image "melanoma.jpg" or "eczema.jpg"</small>
+            </form>
+            
+            <!-- Upload cough audio -->
+            <form action="{{ url_for('patient.upload_audio') }}" method="POST" enctype="multipart/form-data" class="mb-4 pb-3 border-bottom border-secondary">
+                <label class="form-label text-slate-300 font-semibold text-xs d-block mb-2">UPLOAD COUGH AUDIO (WHISPER SPECTRAL)</label>
+                <div class="input-group">
+                    <input type="file" class="form-control form-control-custom form-control-sm" name="file" accept=".wav,.mp3,.m4a" required>
+                    <button class="btn btn-premium-outline btn-sm" type="submit">Analyze</button>
+                </div>
+                <small class="text-secondary text-xs mt-1 d-block">Simulate: Name audio "wheeze.wav" or "wet.wav"</small>
+            </form>
+            
+            <!-- Upload general lab report -->
+            <form action="{{ url_for('patient.upload_report') }}" method="POST" enctype="multipart/form-data">
+                <label class="form-label text-slate-300 font-semibold text-xs d-block mb-2">UPLOAD BLOOD/LAB REPORT (PDF PARSER)</label>
+                <div class="input-group mb-2">
+                    <input type="text" class="form-control form-control-custom form-control-sm" name="test_name" placeholder="Test Name (e.g. CBC)">
+                </div>
+                <div class="input-group">
+                    <input type="file" class="form-control form-control-custom form-control-sm" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+                    <button class="btn btn-premium-outline btn-sm" type="submit">Submit</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Medication Reminders -->
+        <div class="glass-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 text-white"><i class="fa-solid fa-bell text-warning me-2"></i> Medicine Alarms</h5>
+                <button class="btn btn-premium-outline btn-sm" data-bs-toggle="collapse" data-bs-target="#addReminderForm"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            
+            <!-- Add reminder Form collapse -->
+            <div class="collapse mb-3" id="addReminderForm">
+                <form action="{{ url_for('patient.add_reminder') }}" method="POST" class="p-3 bg-dark border border-secondary rounded">
+                    <div class="mb-2">
+                        <input type="text" class="form-control form-control-custom form-control-sm" name="title" placeholder="Medication Name" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="time" class="form-control form-control-custom form-control-sm" name="time" required>
+                    </div>
+                    <button type="submit" class="btn btn-premium btn-sm w-100">Add</button>
+                </form>
+            </div>
+            
+            <!-- Reminders List -->
+            {% if reminders %}
+            <div class="list-group list-group-flush bg-transparent">
+                {% for reminder in reminders %}
+                <div class="list-group-item bg-transparent border-secondary d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <h6 class="mb-0 text-white font-semibold">{{ reminder.title }}</h6>
+                        <small class="text-secondary"><i class="fa-regular fa-clock me-1"></i> {{ reminder.time }}</small>
+                    </div>
+                    <a href="{{ url_for('patient.delete_reminder', reminder_id=reminder.id) }}" class="text-danger"><i class="fa-solid fa-trash-can"></i></a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-sm mb-0">No active medication alarms set.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

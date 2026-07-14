@@ -1,0 +1,22 @@
+[
+    {
+        "topic": "Asthma Management Guidelines",
+        "content": "For chronic dry cough or wheezing in patients with a history of asthma, verify inhaler compliance. Prescribe short-acting beta2-agonists (SABA) like Albuterol for rescue, and inhaled corticosteroids (ICS) for maintenance. Watch for allergy to sulfite excipients."
+    },
+    {
+        "topic": "Drug Rash and Hives (Urticaria)",
+        "content": "Acute skin rash with hives following new drug initiation suggest allergic reactions. Discontinue suspect drugs immediately (especially Penicillins or NSAIDs). Administer antihistamines (e.g., Cetirizine, Loratadine) or systemic corticosteroids in severe cases."
+    },
+    {
+        "topic": "Diabetes Mellitus Glycemic Controls",
+        "content": "Standard therapeutic goal for non-pregnant adult diabetics is HbA1c < 7.0%. First-line pharmacotherapy is Metformin 500mg-1000mg BID. Check renal function (eGFR > 30) before prescribing. Lifestyle requires low glycemic index diet and exercise."
+    },
+    {
+        "topic": "Hypertension Guidelines",
+        "content": "First-line agents for hypertension include ACE inhibitors (e.g., Lisinopril), ARBs (e.g., Losartan), Calcium Channel Blockers (e.g., Amlodipine), or thiazide diuretics. Check potassium levels regularly for ACE/ARBs. Goal is BP < 130/80 mmHg."
+    },
+    {
+        "topic": "Acute Bronchitis Treatment",
+        "content": "Bronchitis is predominantly viral. Antibiotics are NOT recommended unless secondary bacterial infection is suspected (purulent sputum, persistent high fever). Provide supportive care: cough suppressants, hydration, steam inhalation, and throat lozenges."
+    }
+]

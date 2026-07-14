@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block header_title %}QR Health Pass{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="card health-metric-card shadow-lg border border-secondary rounded-4 overflow-hidden text-center p-4">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-file-medical text-primary fa-lg me-2"></i>
+                    <span class="font-bold text-white tracking-wider text-xs">AI HEALTH PROFILE PASS</span>
+                </div>
+                <span class="badge bg-success badge-custom">VERIFIED</span>
+            </div>
+            
+            <div class="card-body py-4">
+                <h4 class="text-white font-extrabold mb-1">{{ current_user.name }}</h4>
+                <p class="text-secondary text-sm mb-4">Patient ID: #{{ current_user.id }} | DOB: --/--/----</p>
+                
+                <!-- QR Code Display Placeholder -->
+                <div class="p-3 bg-white d-inline-block rounded-3 mb-4 shadow">
+                    <!-- Point to verification route using placeholder or generated image -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=http://localhost:5000/pharmacy/verify/{{ current_user.id }}" alt="QR Code Scan" style="width: 180px; height: 180px;">
+                </div>
+                
+                <div class="text-start bg-dark bg-opacity-50 p-3 rounded-3 border border-secondary mb-3">
+                    <div class="row text-xs">
+                        <div class="col-6 mb-2">
+                            <span class="text-secondary d-block">ALLERGIES</span>
+                            <span class="text-danger font-bold">{{ history.allergies if history and history.allergies else 'None Recorded' }}</span>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <span class="text-secondary d-block">CHRONIC CONDITIONS</span>
+                            <span class="text-white font-bold">{{ history.past_diseases if history and history.past_diseases else 'None' }}</span>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-secondary d-block">EMERGENCY VITALS</span>
+                            <span class="text-cyan font-bold">{{ history.vitals if history and history.vitals else 'BP: --, Temp: --' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-0 text-secondary text-xs">
+                <i class="fa-solid fa-lock text-cyan"></i> Encrypted Local Pass. Show to doctors or pharmacies.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

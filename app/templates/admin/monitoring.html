@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block header_title %}System Health & AI Monitoring{% endblock %}
+
+{% block content %}
+<div class="row g-4 justify-content-center">
+    <div class="col-md-9">
+        <div class="glass-panel p-5">
+            <h4 class="mb-4 text-white"><i class="fa-solid fa-server text-cyan me-2"></i> Environment Diagnostics Dashboard</h4>
+            
+            <div class="table-responsive mb-5">
+                <table class="table table-dark table-striped border-secondary">
+                    <tbody>
+                        <tr class="border-secondary">
+                            <td class="text-secondary font-bold" style="width: 30%;">Python Environment</td>
+                            <td class="text-white">{{ stats.python_version }}</td>
+                        </tr>
+                        <tr class="border-secondary">
+                            <td class="text-secondary font-bold">OS Platform</td>
+                            <td class="text-white">{{ stats.os_platform | capitalize }}</td>
+                        </tr>
+                        <tr class="border-secondary">
+                            <td class="text-secondary font-bold">Database Instance</td>
+                            <td class="text-cyan">{{ stats.db_uri }}</td>
+                        </tr>
+                        <tr class="border-secondary">
+                            <td class="text-secondary font-bold">Uploads Directory Size</td>
+                            <td class="text-white">{{ stats.upload_folder_size }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h5 class="text-white mb-3"><i class="fa-solid fa-brain text-primary me-2"></i> AI Model Statuses & Pipeline Check</h5>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <h6 class="text-white font-bold mb-2">Sentence Transformers & FAISS (RAG)</h6>
+                        <span class="badge bg-success badge-custom"><i class="fa-solid fa-circle-check"></i> ACTIVE</span>
+                        <p class="text-secondary text-xs mt-2 mb-0">Local JSON vector store indexing active. Search queries query local embeddings.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <h6 class="text-white font-bold mb-2">EasyOCR & Tesseract (OCR Engine)</h6>
+                        <span class="badge bg-secondary badge-custom">FALLBACK MODE</span>
+                        <p class="text-secondary text-xs mt-2 mb-0">Offline regex/template parsing active if local drivers are missing.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <h6 class="text-white font-bold mb-2">PyTorch skin image analysis</h6>
+                        <span class="badge bg-success badge-custom"><i class="fa-solid fa-circle-check"></i> ACTIVE</span>
+                        <p class="text-secondary text-xs mt-2 mb-0">OpenCV image scaling and CNN prediction matrices active.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <h6 class="text-white font-bold mb-2">Whisper cough audio transcription</h6>
+                        <span class="badge bg-secondary badge-custom">STUB ACTIVE</span>
+                        <p class="text-secondary text-xs mt-2 mb-0">Whisper model pipeline running with waveform feature extraction stubs.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block header_title %}Clinical AI Assistant{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="glass-panel p-0 shadow-lg border border-secondary overflow-hidden rounded-4">
+            <!-- Header bar of Chat -->
+            <div class="bg-card px-4 py-3 border-bottom border-secondary d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-robot text-cyan fa-lg me-2 pulse-hover"></i>
+                    <div>
+                        <h6 class="mb-0 text-white font-bold">Medical Advisor (RAG Context)</h6>
+                        <small class="text-secondary text-xs">Consults history, prescriptions, and guidelines</small>
+                    </div>
+                </div>
+                <span class="badge bg-success badge-custom"><i class="fa-solid fa-bolt"></i> RAG ACTIVE</span>
+            </div>
+            
+            <!-- Chat logs window -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-bubble chat-bubble-ai shadow-sm">
+                        Hello! I am your AI Clinical Assistant. I can help analyze your symptoms by matching them against your uploaded records, lab files, and reference medical guidelines.
+                        <div class="mt-2 text-xs text-slate-400">
+                            <strong>Note:</strong> Ask questions referencing your symptoms (e.g. "my dry cough is getting worse") to check interaction guidelines.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat actions input box -->
+                <div class="bg-card p-3 border-top border-secondary">
+                    <div class="input-group">
+                        <button class="btn btn-premium-outline px-3" type="button" id="micBtn" data-bs-toggle="tooltip" title="Simulate Cough Audio Input">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <input type="text" class="form-control form-control-custom" id="chatInput" placeholder="Ask AI Doctor about symptoms or lab files..." autocomplete="off">
+                        <button class="btn btn-premium px-4" type="button" id="sendChatBtn" title="Send message" aria-label="Send message">
+                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

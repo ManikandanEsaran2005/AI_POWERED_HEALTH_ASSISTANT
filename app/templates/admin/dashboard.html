@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block header_title %}System Administrative Controls{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="glass-panel text-center p-4">
+            <h6 class="text-secondary text-xs uppercase tracking-wider mb-2">Patients Registered</h6>
+            <h2 class="text-white font-extrabold mb-0">{{ patient_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-panel text-center p-4">
+            <h6 class="text-secondary text-xs uppercase tracking-wider mb-2">Clinicians Registered</h6>
+            <h2 class="text-white font-extrabold mb-0">{{ doctor_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-panel text-center p-4">
+            <h6 class="text-secondary text-xs uppercase tracking-wider mb-2">Total AI Chats</h6>
+            <h2 class="text-white font-extrabold mb-0">{{ chat_count }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-panel text-center p-4">
+            <h6 class="text-secondary text-xs uppercase tracking-wider mb-2">AI Diagnostic Analyzed</h6>
+            <h2 class="text-white font-extrabold mb-0">{{ skin_count + cough_count }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- User Management Table -->
+    <div class="col-lg-8">
+        <div class="glass-panel">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-users-gear text-primary me-2"></i> User Directory Management</h5>
+            {% if users %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-secondary">
+                    <thead>
+                        <tr class="text-secondary border-secondary">
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email Address</th>
+                            <th>Role</th>
+                            <th>Verification</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="align-middle border-secondary">
+                            <td>#{{ user.id }}</td>
+                            <td><span class="font-bold text-white">{{ user.name }}</span></td>
+                            <td>{{ user.email }}</td>
+                            <td><span class="badge bg-secondary badge-custom">{{ user.role }}</span></td>
+                            <td>
+                                {% if user.is_verified %}
+                                <span class="badge bg-success badge-custom"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark badge-custom">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if not user.is_verified %}
+                                    <form action="{{ url_for('admin.verify_user', user_id=user.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-premium-outline btn-sm py-1 px-2">Verify</button>
+                                    </form>
+                                    {% endif %}
+                                    <form action="{{ url_for('admin.delete_user', user_id=user.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this user account permanently?');">
+                                        <button type="submit" class="btn btn-danger btn-sm py-1 px-2" aria-label="Delete user" title="Delete user"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-secondary py-4 text-center">No system users found.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- System Audits Logs -->
+    <div class="col-lg-4">
+        <div class="glass-panel">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-clipboard-list text-cyan me-2"></i> Audit Logs & Activity Tracker</h5>
+            <div class="list-group list-group-flush bg-transparent">
+                {% for log in audit_logs %}
+                <div class="list-group-item bg-transparent border-secondary px-0 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <small class="text-cyan text-xs font-semibold">{{ log.user }}</small>
+                        <small class="text-secondary text-xs">{{ log.timestamp }}</small>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1 mb-0">{{ log.action }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

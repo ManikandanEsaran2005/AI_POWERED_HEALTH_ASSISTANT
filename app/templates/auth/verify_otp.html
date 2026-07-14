@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Verify OTP - AI Doctor Prototype{% endblock %}
+
+{% block content %}
+<style>
+    /* Move inline styles to template-scoped CSS to avoid inline style usage */
+    .min-vh-80 { min-height: 80vh; }
+</style>
+
+<div class="row justify-content-center align-items-center min-vh-80">
+    <div class="col-md-5">
+        <div class="glass-panel shadow-lg p-5">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-shield-halved text-cyan fa-3x mb-3 pulse-hover"></i>
+                <h2 class="font-extrabold text-white">Enter OTP Code</h2>
+                <p class="text-secondary text-sm">Verification code sent to <strong>{{ email }}</strong></p>
+                <div class="alert alert-info py-2 text-xs border-0 mt-3 bg-opacity-10 text-cyan">
+                    <i class="fa-solid fa-circle-info"></i> For demonstration, check your server running console / terminal logs to retrieve the OTP.
+                </div>
+            </div>
+            
+            <form action="{{ url_for('auth.verify_otp') }}" method="POST">
+                <div class="mb-4">
+                    <input type="text" class="form-control form-control-custom text-center font-bold tracking-widest fs-4" id="otp" name="otp" placeholder="123456" maxlength="6" required>
+                </div>
+                
+                <button type="submit" class="btn btn-premium w-100 py-3">Confirm Verification</button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <a href="{{ url_for('auth.register') }}" class="text-secondary text-sm decoration-none"><i class="fa-solid fa-arrow-left"></i> Change Registration Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

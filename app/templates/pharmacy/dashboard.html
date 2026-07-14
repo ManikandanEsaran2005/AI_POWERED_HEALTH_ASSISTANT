@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block header_title %}Pharmacy Dispensary Hub{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Pharmacy Stock and search -->
+    <div class="col-lg-8">
+        <!-- Generic Lookup widget -->
+        <div class="glass-panel mb-4">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-magnifying-glass text-cyan me-2"></i> Real-time Generic Substitutes Finder</h5>
+            <div class="mb-3">
+                <input type="text" class="form-control form-control-custom" id="genericSearchInput" placeholder="Enter Brand Name or drug class (e.g. Lipitor, Amoxil, Antibiotic)">
+            </div>
+            
+            <div id="genericSearchResults" class="d-none">
+                <h6 class="text-slate-300 font-semibold mb-2">Matching Generic Substitutes:</h6>
+                <div class="list-group mb-3" id="searchResultsList"></div>
+            </div>
+        </div>
+
+        <!-- Inventory List -->
+        <div class="glass-panel">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-warehouse text-primary me-2"></i> Inventory Directory (Brand to Generic Map)</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-secondary">
+                    <thead>
+                        <tr class="text-secondary border-secondary">
+                            <th>Brand Name</th>
+                            <th>Generic Alternative</th>
+                            <th>Clinical Purpose</th>
+                            <th>Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for brand, details in generic_stock.items() %}
+                        <tr class="align-middle border-secondary">
+                            <td><span class="font-bold text-white">{{ brand | capitalize }}</span></td>
+                            <td><span class="text-cyan">{{ details[0] }}</span></td>
+                            <td>{{ details[1] }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if details[2] == 'In stock' else 'warning text-dark' }} badge-custom">
+                                    {{ details[2] }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manual Verification Input card -->
+    <div class="col-lg-4">
+        <!-- Verification portal -->
+        <div class="glass-panel mb-4">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-qrcode text-primary me-2"></i> Verify QR Prescription</h5>
+            <p class="text-secondary text-sm mb-3">Manually lookup or scan prescription credentials to check signature validity and generic mappings.</p>
+            
+            <form id="lookupForm" onsubmit="event.preventDefault(); window.location.href='/pharmacy/verify/' + document.getElementById('prescId').value;">
+                <div class="mb-3">
+                    <label class="form-label text-slate-300 font-semibold">Prescription Record ID</label>
+                    <input type="number" class="form-control form-control-custom" id="prescId" placeholder="e.g. 1" required>
+                </div>
+                <button type="submit" class="btn btn-premium w-100">Load Prescription Details</button>
+            </form>
+        </div>
+        
+        <!-- Verified prescriptions logs -->
+        <div class="glass-panel">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-history text-success me-2"></i> Recent Dispatched Sales</h5>
+            {% if verified_prescriptions %}
+            <div class="list-group list-group-flush bg-transparent">
+                {% for p in verified_prescriptions %}
+                <div class="list-group-item bg-transparent border-secondary px-0">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-0 text-white font-semibold">Presc ID: #{{ p.id }}</h6>
+                        <small class="text-secondary text-xs">{{ p.verified_at | datetimeformat }}</small>
+                    </div>
+                    <small class="text-secondary d-block">Patient: {{ p.patient.name }}</small>
+                    <small class="text-success font-bold"><i class="fa-solid fa-circle-check"></i> DISPATCHED & VERIFIED</small>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-xs mb-0">No prescriptions dispatched today.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('genericSearchInput');
+    const resultsDiv = document.getElementById('genericSearchResults');
+    const resultsList = document.getElementById('searchResultsList');
+
+    searchInput.addEventListener('input', function() {
+        const val = searchInput.value.trim();
+        if (val.length < 2) {
+            resultsDiv.classList.add('d-none');
+            return;
+        }
+
+        fetch('/pharmacy/generic-lookup?q=' + encodeURIComponent(val))
+            .then(res => res.json())
+            .then(data => {
+                resultsList.innerHTML = '';
+                if (data.length === 0) {
+                    resultsList.innerHTML = '<div class="list-group-item bg-dark border-secondary text-secondary">No alternatives found in database.</div>';
+                } else {
+                    data.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = 'list-group-item bg-dark border-secondary text-white';
+                        row.innerHTML = `
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 font-bold">${item.brand} (Brand)</h6>
+                                    <small class="text-cyan">Generic Substitute: ${item.generic}</small>
+                                </div>
+                                <span class="badge bg-secondary badge-custom">${item.stock}</span>
+                            </div>
+                            <small class="text-secondary d-block mt-1">Usage: ${item.usage}</small>
+                        `;
+                        resultsList.appendChild(row);
+                    });
+                }
+                resultsDiv.classList.remove('d-none');
+            });
+    });
+});
+</script>
+{% endblock %}

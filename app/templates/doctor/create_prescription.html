@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block header_title %}Create Clinical Prescription{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="glass-panel p-5">
+            <h4 class="mb-4 text-white"><i class="fa-solid fa-file-prescription text-primary me-2"></i> New Prescription Form</h4>
+            <p class="text-secondary text-sm mb-4">Patient: <strong class="text-white">{{ patient.name }}</strong> | Allergies: <strong class="text-danger">{{ history.allergies if history and history.allergies else 'None Recorded' }}</strong></p>
+            
+            <!-- Real-time Warning alerts widget -->
+            <div id="aiWarningsContainer" class="d-none mb-4">
+                <div class="alert alert-warning border-warning border-opacity-35 bg-warning bg-opacity-10 py-2 d-none" id="drugInteractionsAlert">
+                    <h6 class="alert-heading text-warning font-bold text-sm mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Real-time Drug-Drug Interaction Warning:</h6>
+                    <div id="drugInteractionsList" class="text-xs text-slate-300"></div>
+                </div>
+                <div class="alert alert-danger border-danger border-opacity-35 bg-danger bg-opacity-10 py-2 d-none" id="allergyAlert">
+                    <h6 class="alert-heading text-danger font-bold text-sm mb-1"><i class="fa-solid fa-circle-exclamation"></i> Patient Drug Allergy Warning:</h6>
+                    <div id="allergiesList" class="text-xs text-slate-300"></div>
+                </div>
+            </div>
+
+            <form action="{{ url_for('doctor.create_prescription', patient_id=patient.id) }}" method="POST" id="prescriptionForm">
+                <div class="mb-3">
+                    <label for="symptoms" class="form-label text-secondary font-semibold">Reported Symptoms</label>
+                    <input type="text" class="form-control form-control-custom" id="symptoms" name="symptoms" placeholder="e.g. Dry cough, chest pain" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="diagnosis" class="form-label text-secondary font-semibold">Diagnosis</label>
+                    <input type="text" class="form-control form-control-custom" id="diagnosis" name="diagnosis" placeholder="e.g. Mild Asthmatic Bronchitis" required>
+                </div>
+                
+                <!-- Medications Dynamic Fields -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <label class="form-label text-slate-300 font-semibold mb-0">MEDICATIONS (DRUGS LIST)</label>
+                        <button type="button" class="btn btn-premium-outline btn-sm" id="addMedRowBtn"><i class="fa-solid fa-plus"></i> Add Drug</button>
+                    </div>
+                    
+                    <div id="medsContainer">
+                        <div class="row g-2 mb-2 med-row">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control form-control-custom form-control-sm med-name-input" name="med_name[]" placeholder="Drug Name (e.g. Aspirin)" required>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control form-control-custom form-control-sm" name="med_dosage[]" placeholder="Dosage (e.g. 500mg)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control form-control-custom form-control-sm" name="med_frequency[]" placeholder="Frequency (e.g. BID)">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control form-control-custom form-control-sm" name="med_duration[]" placeholder="Duration (e.g. 7 days)">
+                            </div>
+                            <div class="col-md-1 text-center">
+                                <button type="button" class="btn btn-danger btn-sm w-100 delete-row-btn" disabled><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="lab_recommendation" class="form-label text-secondary font-semibold">Lab Tests Requested</label>
+                        <input type="text" class="form-control form-control-custom" id="lab_recommendation" name="lab_recommendation" placeholder="e.g. Complete Blood Count (CBC)">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="food_recommendation" class="form-label text-secondary font-semibold">Food Recommendations</label>
+                        <input type="text" class="form-control form-control-custom" id="food_recommendation" name="food_recommendation" placeholder="e.g. Low sodium, high hydration">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="habit_recommendation" class="form-label text-secondary font-semibold">Habit / Lifestyle Recommendations</label>
+                    <input type="text" class="form-control form-control-custom" id="habit_recommendation" name="habit_recommendation" placeholder="e.g. Use rescue inhaler if wheezing, avoid smoke">
+                </div>
+                
+                <button type="submit" class="btn btn-premium w-100 py-3">Issue Prescription & Generate QR Card</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const medsContainer = document.getElementById('medsContainer');
+    const addMedRowBtn = document.getElementById('addMedRowBtn');
+    
+    // Add row helper
+    addMedRowBtn.addEventListener('click', function() {
+        const row = document.createElement('div');
+        row.className = 'row g-2 mb-2 med-row';
+        row.innerHTML = `
+            <div class="col-md-4">
+                <input type="text" class="form-control form-control-custom form-control-sm med-name-input" name="med_name[]" placeholder="Drug Name" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control form-control-custom form-control-sm" name="med_dosage[]" placeholder="Dosage">
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control form-control-custom form-control-sm" name="med_frequency[]" placeholder="Frequency">
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control form-control-custom form-control-sm" name="med_duration[]" placeholder="Duration">
+            </div>
+            <div class="col-md-1 text-center">
+                <button type="button" class="btn btn-danger btn-sm w-100 delete-row-btn"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+        `;
+        medsContainer.appendChild(row);
+        bindKeyEvents();
+    });
+
+    // Delete row event delegation
+    medsContainer.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-row-btn')) {
+            const row = e.target.closest('.med-row');
+            row.remove();
+            checkWarnings();
+        }
+    });
+
+    // Check interaction warnings
+    function checkWarnings() {
+        const nameInputs = document.querySelectorAll('.med-name-input');
+        const meds = [];
+        nameInputs.forEach(input => {
+            if (input.value.trim()) {
+                meds.push(input.value.trim());
+            }
+        });
+
+        if (meds.length === 0) {
+            document.getElementById('aiWarningsContainer').classList.add('d-none');
+            return;
+        }
+
+        fetch('/doctor/check-warnings-api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ meds: meds, patient_id: "{{ patient.id }}" })
+        })
+        .then(res => res.json())
+        .then(data => {
+            const aiCont = document.getElementById('aiWarningsContainer');
+            const drugAlert = document.getElementById('drugInteractionsAlert');
+            const drugList = document.getElementById('drugInteractionsList');
+            const allergyAlert = document.getElementById('allergyAlert');
+            const allergyList = document.getElementById('allergiesList');
+
+            let hasWarnings = false;
+
+            if (data.drug_warnings && data.drug_warnings.length > 0) {
+                drugList.innerHTML = data.drug_warnings.map(w => `- ${w}`).join('<br>');
+                drugAlert.classList.remove('d-none');
+                hasWarnings = true;
+            } else {
+                drugAlert.classList.add('d-none');
+            }
+
+            if (data.allergy_warnings && data.allergy_warnings.length > 0) {
+                allergyList.innerHTML = data.allergy_warnings.map(w => `- ${w}`).join('<br>');
+                allergyAlert.classList.remove('d-none');
+                hasWarnings = true;
+            } else {
+                allergyAlert.classList.add('d-none');
+            }
+
+            if (hasWarnings) {
+                aiCont.classList.remove('d-none');
+            } else {
+                aiCont.classList.add('d-none');
+            }
+        });
+    }
+
+    function bindKeyEvents() {
+        const nameInputs = document.querySelectorAll('.med-name-input');
+        nameInputs.forEach(input => {
+            input.removeEventListener('input', checkWarnings);
+            input.addEventListener('input', checkWarnings);
+        });
+    }
+
+    bindKeyEvents();
+});
+</script>
+{% endblock %}

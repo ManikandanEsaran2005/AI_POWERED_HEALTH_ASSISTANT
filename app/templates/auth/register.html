@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Register - AI Doctor Prototype{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-100">
+    <div class="col-md-5">
+        <div class="glass-panel shadow-lg p-5">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-user-plus text-primary fa-3x mb-3 pulse-hover"></i>
+                <h2 class="font-extrabold text-white">Create Account</h2>
+                <p class="text-secondary text-sm">Join the clinical support research platform</p>
+            </div>
+            
+            <form action="{{ url_for('auth.register') }}" method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label text-secondary font-semibold">Full Name / Facility Name</label>
+                    <input type="text" class="form-control form-control-custom" id="name" name="name" placeholder="John Doe or Alpha Labs" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label text-secondary font-semibold">Email Address</label>
+                    <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="name@example.com" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="role" class="form-label text-secondary font-semibold">Select User Role</label>
+                    <select class="form-select form-control-custom text-white" id="role" name="role" required>
+                        <option value="patient" selected class="bg-dark text-white">Patient</option>
+                        <option value="doctor" class="bg-dark text-white">Doctor / Clinician</option>
+                        <option value="lab" class="bg-dark text-white">Laboratory Diagnostic Facility</option>
+                        <option value="pharmacy" class="bg-dark text-white">Pharmacy Dispensary</option>
+                        <option value="admin" class="bg-dark text-white">System Administrator</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label text-secondary font-semibold">Password</label>
+                    <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn btn-premium w-100 py-3 mb-3">Sign Up</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <span class="text-secondary text-sm">Already have an account? </span>
+                <a href="{{ url_for('auth.login') }}" class="text-cyan text-sm font-bold decoration-none">Log In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

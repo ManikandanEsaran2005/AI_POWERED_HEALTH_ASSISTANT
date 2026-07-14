@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block header_title %}Patient File: {{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Patient Medical Dossier -->
+    <div class="col-lg-4">
+        <!-- Vitals & Chronic Stats -->
+        <div class="glass-panel mb-4">
+            <h5 class="text-white mb-3"><i class="fa-solid fa-address-card text-primary me-2"></i> Patient Information</h5>
+            <ul class="list-group list-group-flush bg-transparent">
+                <li class="list-group-item bg-transparent text-secondary border-secondary px-0">
+                    <span class="d-block text-xs text-slate-400">FULL NAME</span>
+                    <strong class="text-white">{{ patient.name }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary px-0">
+                    <span class="d-block text-xs text-slate-400">EMAIL ADDRESS</span>
+                    <strong class="text-white">{{ patient.email }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary px-0">
+                    <span class="d-block text-xs text-slate-400">KNOWN ALLERGIES</span>
+                    <strong class="text-danger">{{ history.allergies if history and history.allergies else 'None Recorded' }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary px-0">
+                    <span class="d-block text-xs text-slate-400">CHRONIC ILLNESSES</span>
+                    <strong class="text-white">{{ history.past_diseases if history and history.past_diseases else 'None' }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary px-0">
+                    <span class="d-block text-xs text-slate-400">CURRENT VITALS</span>
+                    <strong class="text-cyan">{{ history.vitals if history and history.vitals else 'Not Measured' }}</strong>
+                </li>
+            </ul>
+            
+            <a href="{{ url_for('doctor.create_prescription', patient_id=patient.id) }}" class="btn btn-premium w-100 py-3 mt-4">
+                <i class="fa-solid fa-file-signature me-2"></i> Create Prescription
+            </a>
+            
+            <form action="{{ url_for('lab.request_test') }}" method="POST" class="mt-3">
+                <input type="hidden" name="patient_id" value="{{ patient.id }}">
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-custom form-control-sm" name="test_name" placeholder="Order Lab Test (e.g. CBC)" required>
+                    <button class="btn btn-premium-outline btn-sm" type="submit">Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Uploaded Files & AI Diagnostics Log -->
+    <div class="col-lg-8">
+        <!-- Diagnostic Upload Logs -->
+        <div class="glass-panel mb-4">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-microscope text-cyan me-2"></i> Uploaded Materials & AI Insights</h5>
+            
+            <!-- Skin Image CV records -->
+            <h6 class="text-slate-300 font-semibold mb-2">Dermatology Image Insights:</h6>
+            {% if skin_records %}
+            <div class="row g-3 mb-4">
+                {% for skin in skin_records %}
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-danger badge-custom">{{ skin.predicted_class }}</span>
+                            <small class="text-secondary text-xs">{{ skin.uploaded_at | datetimeformat }}</small>
+                        </div>
+                        <p class="text-secondary text-xs mb-2">{{ skin.analysis_result }}</p>
+                        <a href="/{{ skin.file_path }}" class="text-xs text-cyan" target="_blank">View Skin Photo</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-xs mb-4">No uploaded skin images.</p>
+            {% endif %}
+
+            <!-- Cough Audio Records -->
+            <h6 class="text-slate-300 font-semibold mb-2">Respiratory Cough Analysis:</h6>
+            {% if cough_records %}
+            <div class="row g-3 mb-4">
+                {% for cough in cough_records %}
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 border border-secondary rounded-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-warning text-dark badge-custom">{{ cough.health_metric }}</span>
+                            <small class="text-secondary text-xs">{{ cough.uploaded_at | datetimeformat }}</small>
+                        </div>
+                        <p class="text-secondary text-xs mb-1"><strong>Transcript:</strong> {{ cough.transcription }}</p>
+                        <p class="text-secondary text-xs mb-2">{{ cough.analysis_result }}</p>
+                        <a href="/{{ cough.file_path }}" class="text-xs text-cyan" target="_blank">Play Audio File</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-xs mb-4">No respiratory audio captures.</p>
+            {% endif %}
+
+            <!-- Lab Reports (Completed or PDF parsed) -->
+            <h6 class="text-slate-300 font-semibold mb-2">Blood & Lab Test Results:</h6>
+            {% if reports %}
+            <div class="list-group list-group-flush bg-transparent">
+                {% for r in reports %}
+                <div class="list-group-item bg-transparent px-0 border-secondary d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 text-white font-semibold">{{ r.test_name }}</h6>
+                        <small class="text-secondary">{{ r.uploaded_at | datetimeformat }}</small>
+                        <pre class="text-slate-400 text-xs mt-2 bg-dark p-2 border border-secondary rounded ocr-preview">{{ r.ocr_extracted_text }}</pre>
+                    </div>
+                    {% if r.file_path %}
+                    <a href="/{{ r.file_path }}" class="btn btn-premium-outline btn-sm ms-3" target="_blank">Download Report</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-xs">No lab reports found.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Prescriptions list -->
+        <div class="glass-panel">
+            <h5 class="text-white mb-4"><i class="fa-solid fa-file-prescription text-primary me-2"></i> Clinical Prescriptions History</h5>
+            {% if prescriptions %}
+            <div class="list-group list-group-flush bg-transparent">
+                {% for p in prescriptions %}
+                <div class="list-group-item bg-transparent px-0 border-secondary mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h6 class="mb-0 text-white font-bold">Diagnosis: {{ p.diagnosis }}</h6>
+                        <small class="text-secondary">{{ p.created_at | datetimeformat }}</small>
+                    </div>
+                    <p class="text-secondary text-sm mb-1"><strong>Symptoms:</strong> {{ p.symptoms }}</p>
+                    <div class="bg-dark bg-opacity-40 p-2 rounded mb-2 border border-secondary text-xs">
+                        <strong class="text-slate-300">Medications:</strong><br>
+                        {{ p.medications }}
+                    </div>
+                    {% if p.drug_interaction_warning %}
+                    <div class="alert alert-warning py-1 text-xs mb-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i> {{ p.drug_interaction_warning }}
+                    </div>
+                    {% endif %}
+                    {% if p.allergy_warning %}
+                    <div class="alert alert-danger py-1 text-xs mb-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> {{ p.allergy_warning }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if p.qr_code_path %}
+                    <div class="mt-2 d-flex align-items-center">
+                        <img src="/{{ p.qr_code_path }}" alt="Prescription QR" class="qr-img border border-secondary rounded">
+                        <small class="text-secondary text-xs ms-2">Prescription verification QR generated.</small>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-secondary text-xs">No prescriptions recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

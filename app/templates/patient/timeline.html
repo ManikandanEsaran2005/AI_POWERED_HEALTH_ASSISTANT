@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block header_title %}Medical History Timeline{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="glass-panel p-5">
+            <h4 class="mb-4 text-white"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Clinical Record Log</h4>
+            <p class="text-secondary text-sm mb-5">Timeline of all prescriptions, lab uploads, skin evaluations, and respiratory analyses.</p>
+            
+            {% if events %}
+            <div class="timeline-trail">
+                {% for event in events %}
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="ms-3">
+                        <span class="text-xs text-secondary font-semibold">{{ event.date | datetimeformat }}</span>
+                        <h5 class="text-white mt-1 font-bold">{{ event.title }}</h5>
+                        <p class="text-secondary text-sm mt-2">{{ event.details }}</p>
+                        {% if event.link != '#' %}
+                        <a href="{{ event.link }}" class="btn btn-premium-outline btn-sm mt-2" target="_blank">View File / Record</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-folder-open text-secondary fa-3x mb-3"></i>
+                <p class="text-secondary">No medical records uploaded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

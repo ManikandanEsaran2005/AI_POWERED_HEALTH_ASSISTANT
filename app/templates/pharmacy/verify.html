@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block header_title %}Prescription Authenticator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-7">
+        <div class="glass-panel p-5 shadow-lg text-center">
+            <i class="fa-solid fa-prescription-bottle-medical text-primary fa-3x mb-4 pulse-hover"></i>
+            
+            <h4 class="text-white font-extrabold mb-3">Verification Details for Prescription #{{ prescription.id }}</h4>
+            
+            {% if prescription.is_verified_by_pharmacy %}
+            <div class="alert alert-success border-success bg-success bg-opacity-10 py-3 mb-4">
+                <h5 class="alert-heading text-success font-bold"><i class="fa-solid fa-circle-check"></i> DISPATCHED & SIGNED</h5>
+                <p class="text-xs text-slate-300 mb-0">This prescription was verified by pharmacy dispatcher on {{ prescription.verified_at | datetimeformat }}.</p>
+            </div>
+            {% else %}
+            <div class="alert alert-warning border-warning bg-warning bg-opacity-10 py-3 mb-4">
+                <h5 class="alert-heading text-warning font-bold"><i class="fa-solid fa-circle-exclamation"></i> PENDING VERIFICATION</h5>
+                <p class="text-xs text-slate-300 mb-0">Confirm the doctor's signature details below and sign off to dispatch.</p>
+            </div>
+            {% endif %}
+            
+            <div class="text-start bg-dark bg-opacity-40 p-4 rounded-3 border border-secondary mb-4">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <span class="text-secondary text-xs d-block">PATIENT</span>
+                        <strong class="text-white">{{ prescription.patient.name }}</strong>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <span class="text-secondary text-xs d-block">PRESCRIBING CLINICIAN</span>
+                        <strong class="text-white">{{ prescription.doctor.name }}</strong>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <span class="text-secondary text-xs d-block">DIAGNOSIS</span>
+                        <strong class="text-cyan">{{ prescription.diagnosis }}</strong>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <span class="text-secondary text-xs d-block">ISSUE DATE</span>
+                        <strong class="text-white">{{ prescription.created_at | datetimeformat }}</strong>
+                    </div>
+                </div>
+                
+                <hr class="border-secondary my-3">
+                
+                <h6 class="text-slate-300 font-bold text-xs mb-2">MEDICATIONS SPECIFIED:</h6>
+                <div class="list-group list-group-flush bg-transparent">
+                    {% for med in meds_list %}
+                    <div class="list-group-item bg-transparent border-0 px-0 py-1 text-sm text-slate-200">
+                        <i class="fa-solid fa-capsules text-secondary me-2"></i>
+                        <strong>{{ med.name }}</strong> - {{ med.dosage }} ({{ med.frequency }}, {{ med.duration }})
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if not prescription.is_verified_by_pharmacy and current_user.role == 'pharmacy' %}
+            <form action="{{ url_for('pharmacy.verify_prescription', prescription_id=prescription.id) }}" method="POST">
+                <button type="submit" class="btn btn-premium py-3 w-100"><i class="fa-solid fa-pen-nib me-2"></i> Sign Off & Dispatch Medications</button>
+            </form>
+            {% endif %}
+            
+            <a href="{{ url_for('pharmacy.dashboard') }}" class="btn btn-premium-outline w-100 py-3 mt-3">Back to Stock Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
